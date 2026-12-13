@@ -38,7 +38,7 @@ const gcal = (f: (typeof FLIGHTS)[number]) => {
         <h1 class="hero">{NAME}</h1>
         <p class="lead">Mam dla Ciebie prezent – <b>na&nbsp;święta i&nbsp;na&nbsp;urodziny w&nbsp;jednym</b>. Ale&nbsp;nie&nbsp;dostaniesz go tak łatwo.<br />Gdzieś czeka na Ciebie niespodzianka. <b>Co to jest?</b> Musisz odkryć sama.</p>
         <ul class="rules">
-          <li><span>🧩</span> 6 zagadek – każda daje trop i jedną literę</li>
+          <li><span>🧩</span> 7 zagadek – każda daje trop i jedną literę</li>
           <li><span>⏳</span> Zła odpowiedź = chwila kary</li>
           <li><span>🔐</span> Na końcu zamek, którego klucz masz… w realu</li>
         </ul>
@@ -92,6 +92,18 @@ const gcal = (f: (typeof FLIGHTS)[number]) => {
       </div>
     </section>
 
+    <!-- 2b. PODPUCHA: WŁOCHY -->
+    <section class="screen italy" id="s-italy">
+      <div class="wrap center">
+        <div class="it-flag"><i></i><i></i><i></i></div>
+        <p class="kicker it">Hasło odgadnięte</p>
+        <h1 class="hero">SYCYLIA!</h1>
+        <p class="it-emoji">🍋🌋🍝🛵🤌</p>
+        <p class="lead">Mamma mia, {NAME}!<br />Mediolan i&nbsp;Dolomity już zaliczone – czas na południe: cannoli, arancini, Etna, ciepłe morze i&nbsp;<i>dolce vita</i>…<br />Ale zanim powiem więcej – jeszcze jeden zamek.</p>
+        <button class="btn it" data-go="code">Avanti! →</button>
+      </div>
+    </section>
+
     <!-- 3. KOD -->
     <section class="screen" id="s-code">
       <div class="wrap center">
@@ -111,13 +123,13 @@ const gcal = (f: (typeof FLIGHTS)[number]) => {
       <canvas id="globe"></canvas>
       <div class="labels" id="labels"></div>
       <div class="flight-hud" id="hud">
-        <div class="hud-row"><b>WAW</b><span class="hud-line"><i id="hud-bar"></i></span><b id="hud-dest">???</b></div>
+        <div class="hud-row"><b>WAW</b><span class="hud-line"><i id="hud-bar"></i></span><b id="hud-dest">PMO</b></div>
         <p id="hud-text">Przygotowanie do startu…</p>
       </div>
       <div class="arrival" id="arrival" hidden>
-        <p class="kicker">15.04.2027 · 16:50</p>
+        <p class="kicker">Żartowałem! 😜 · 15.04.2027</p>
         <h1 class="hero big">Zurych <span class="flag">🇨🇭</span></h1>
-        <p class="lead">Lecisz do Szwajcarii!</p>
+        <p class="lead">Tropy nie kłamały – lecisz do Szwajcarii!<br /><small>(Po włosku też tam pogadasz – to jeden z 4 języków urzędowych 🤌)</small></p>
         <button class="btn primary" data-go="ticket">Pokaż bilet</button>
       </div>
     </section>

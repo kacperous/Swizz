@@ -92,8 +92,8 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
 .progress i { flex: 1; height: 5px; border-radius: 3px; background: var(--line); transition: background .4s; }
 .progress i.done { background: var(--ok); }
 .progress i.now { background: linear-gradient(90deg, var(--red2), var(--line)); }
-.letters { display: flex; gap: 8px; justify-content: center; min-height: 44px; }
-.letters i { width: 38px; height: 44px; border-radius: 10px; border: 1.5px dashed var(--line); display: grid; place-items: center;
+.letters { display: flex; gap: 6px; justify-content: center; min-height: 44px; }
+.letters i { width: min(38px, 10.5vw); height: 44px; border-radius: 10px; border: 1.5px dashed var(--line); display: grid; place-items: center;
   font-style: normal; font-weight: 800; font-size: 20px; }
 .letters i.got { border: 0; background: #fff; color: var(--bg); animation: pop .5s cubic-bezier(.2,1.6,.4,1); }
 @keyframes pop { from { transform: scale(0) rotate(-20deg); } }
@@ -128,7 +128,7 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
 
 /* ── anagram ──────────────────────────── */
 .slots, .tiles { display: flex; gap: 8px; justify-content: center; margin: 14px 0; flex-wrap: wrap; }
-.slots i { width: 46px; height: 56px; border-radius: 12px; border: 2px solid var(--line); display: grid; place-items: center;
+.slots i { width: min(46px, calc((100vw - 88px) / 7)); height: 56px; border-radius: 12px; border: 2px solid var(--line); display: grid; place-items: center;
   font-style: normal; font-weight: 800; font-size: 26px; transition: all .2s; }
 .slots i.fill { background: #fff; color: var(--bg); border-color: #fff; }
 .slots.win i { background: var(--ok); border-color: var(--ok); color: #05301f; animation: pop .5s; }
@@ -137,6 +137,18 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
 .tiles button:active { transform: translateY(3px); box-shadow: 0 1px 0 #0d1236; }
 .tiles button.used { opacity: .15; pointer-events: none; }
 .hint { min-height: 22px; color: var(--muted); font-size: 14px; }
+
+/* ── podpucha: Włochy ─────────────────── */
+.italy { background: radial-gradient(120% 70% at 50% 0%, rgba(0,146,70,.35), transparent 60%), radial-gradient(120% 70% at 50% 100%, rgba(206,43,55,.35), transparent 60%); }
+.it-flag { display: flex; width: 120px; height: 80px; border-radius: 10px; overflow: hidden; margin-bottom: 18px;
+  box-shadow: 0 10px 40px rgba(0,0,0,.4); animation: wave 2.4s ease-in-out infinite; transform-origin: left center; }
+.it-flag i { flex: 1; } .it-flag i:nth-child(1) { background: #009246; } .it-flag i:nth-child(2) { background: #f1f2f1; } .it-flag i:nth-child(3) { background: #ce2b37; }
+@keyframes wave { 50% { transform: perspective(300px) rotateY(-14deg) skewY(-2deg); } }
+.kicker.it { color: #3ddc84; }
+.it-emoji { font-size: 34px; letter-spacing: 6px; margin: -6px 0 14px; animation: float 3s ease-in-out infinite; }
+.btn.it { background: linear-gradient(90deg, #009246, #00a650 33%, #f1f2f1 33% 66%, #ce2b37 66%); color: #111; font-weight: 800;
+  text-shadow: 0 0 6px #fff; box-shadow: 0 10px 30px -10px rgba(0,0,0,.6); }
+.arrival small { font-size: 13px; opacity: .8; }
 
 /* ── kod ──────────────────────────────── */
 .lock { font-size: 64px; margin-bottom: 8px; transition: transform .4s; }
@@ -157,6 +169,7 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
 .labels .lbl { position: absolute; left: 0; top: 0; transform: translate(-50%, -150%); white-space: nowrap; font-size: 13px; font-weight: 700;
   padding: 5px 10px; border-radius: 20px; background: rgba(11,16,38,.75); border: 1px solid var(--line); transition: opacity .5s; }
 .labels .lbl.dest { border-color: var(--red2); }
+.labels .lbl.it { border-color: #2fd27a; }
 .flight-hud { position: absolute; left: 16px; right: 16px; top: calc(var(--safe-t) + 16px); padding: 14px 16px; border-radius: 18px;
   background: rgba(11,16,38,.55); border: 1px solid var(--line); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); transition: opacity .6s; }
 .hud-row { display: flex; align-items: center; gap: 12px; font-size: 18px; letter-spacing: .05em; }

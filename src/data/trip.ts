@@ -11,8 +11,12 @@ export const SIGNATURE = 'Wesołych Świąt i wszystkiego najlepszego! 🎄❤�
 export const GIFT_CODE = '1504';
 export const GIFT_HINT = 'Szukaj w słodkim prezencie 🍫';
 
-/** Litery do ułożenia na końcu quizu (każde pytanie daje jedną). */
-export const SECRET_WORD = 'ZURYCH';
+/** Litery do ułożenia na końcu quizu (każde pytanie daje jedną).
+ *  To PODPUCHA – wychodzi SYCYLIA, a prawda wychodzi dopiero w animacji lotu. */
+export const SECRET_WORD = 'SYCYLIA';
+
+/** Fałszywy cel w animacji lotu */
+export const FAKE = { city: 'Palermo', code: 'PMO', lat: 38.1757, lon: 13.091 };
 
 export interface Question {
   q: string;
@@ -30,37 +34,43 @@ export const QUESTIONS: Question[] = [
     q: 'Który szczyt ma kształt tak charakterystyczny, że trafił na opakowanie słynnej trójkątnej czekolady?',
     options: ['Mont Blanc', 'Matterhorn', 'Giewont', 'Kilimandżaro'],
     answer: 1,
-    clue: { emoji: '🏔️', text: 'Będzie wysoko. I raczej nie nad morzem.' },
+    clue: { emoji: '🏔️', text: 'Będzie wysoko. Ta góra ma też drugie imię: Monte Cervino 🤌' },
   },
   {
     q: '„Grüezi!” – ktoś właśnie się z Tobą przywitał. W jakim języku (mniej więcej)?',
     options: ['Niderlandzkim', 'Niemieckim', 'Duńskim', 'Islandzkim'],
     answer: 1,
-    clue: { emoji: '🗣️', text: 'Przyda się „Danke”. Ale to nie Niemcy… ani Austria.' },
+    clue: { emoji: '🗣️', text: 'Po niemiecku mówi się w kilku krajach… nawet w kawałku pewnego „buta” 👢' },
   },
   {
     q: 'Inżynier wrócił ze spaceru z psem, cały w rzepach – i tak powstał wynalazek. Jaki?',
     options: ['Zamek błyskawiczny', 'Rzep na buty', 'Długopis', 'Smycz zwijana'],
     answer: 1,
-    clue: { emoji: '🐕', text: 'Ten wynalazca mieszkał w kraju gór i jezior.' },
+    clue: { emoji: '🐕', text: 'Ten wynalazca mieszkał w krainie gór, jezior i świetnego jedzenia.' },
   },
   {
     q: 'Euro tam nie zadziała (no, prawie). Czym zapłacisz za gorącą czekoladę?',
     options: ['Koroną', 'Frankiem', 'Forintem', 'Funtem'],
     answer: 1,
-    clue: { emoji: '💰', text: 'Środek Europy, ale nie Unia Europejska.' },
+    clue: { emoji: '💰', text: 'Hmm… a może to trop fałszywy? Nie każdy trop mówi prawdę 😏' },
   },
   {
     q: 'Co jest prawdą o fladze kraju, który chodzi mi po głowie?',
     options: ['Ma trzy pasy', 'Jest kwadratowa', 'Ma gwiazdę', 'Ma orła'],
     answer: 1,
-    clue: { emoji: '🟥', text: 'Kwadratowe flagi mają na świecie tylko dwa kraje. Jeden z nich to Watykan… ale to nie on.' },
+    clue: { emoji: '🟥', text: 'Kwadratowe flagi mają tylko dwa kraje. Jeden z nich leży… w samym środku Rzymu 🤔' },
   },
   {
     q: 'Podchwytliwe: co jest stolicą kraju, o którym mówią wszystkie tropy?',
     options: ['Genewa', 'Berno', 'Bazylea', 'Wiedeń'],
     answer: 1,
-    clue: { emoji: '🏙️', text: 'Ale to nie tam! Szukaj największego miasta – takiego, które NIE jest stolicą.' },
+    clue: { emoji: '🏙️', text: 'Ale stolice są nudne. Ty polecisz tam, gdzie najładniej 😉' },
+  },
+  {
+    q: 'Który ser słynie z wielkich dziur?',
+    options: ['Mozzarella', 'Ementaler', 'Parmezan', 'Gorgonzola'],
+    answer: 1,
+    clue: { emoji: '🧀', text: 'Ser to ser. Na pizzę też się nada 🍕' },
   },
 ];
 

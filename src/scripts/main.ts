@@ -1,6 +1,6 @@
 import { QUESTIONS, SECRET_WORD, GIFT_CODE } from '../data/trip';
 
-type Stage = 'intro' | 'quiz' | 'anagram' | 'code' | 'flight' | 'ticket';
+type Stage = 'intro' | 'quiz' | 'anagram' | 'italy' | 'code' | 'flight' | 'ticket';
 const KEY = 'swizz-progress-v1';
 const $ = <T extends HTMLElement = HTMLElement>(s: string) => document.querySelector(s) as T;
 const vibrate = (p: number | number[]) => navigator.vibrate?.(p);
@@ -13,7 +13,9 @@ const state: Progress = { ...saved };
 const save = () => localStorage.setItem(KEY, JSON.stringify(state));
 
 // Litery rozdawane w losowej (ale stałej) kolejności – żeby nie czytały się po kolei.
-const LETTER_ORDER = [3, 0, 5, 1, 4, 2].map((i) => SECRET_WORD[i]);
+const LETTER_ORDER = [...SECRET_WORD].map((_, i) => i)
+  .sort((a, b) => ((a * 3 + 2) % SECRET_WORD.length) - ((b * 3 + 2) % SECRET_WORD.length))
+  .map((i) => SECRET_WORD[i]);
 
 /* ── gwiazdy w tle ─────────────────────── */
 {
@@ -41,9 +43,9 @@ const LETTER_ORDER = [3, 0, 5, 1, 4, 2].map((i) => SECRET_WORD[i]);
 function go(stage: Stage) {
   state.stage = stage;
   save();
-  if (stage === 'anagram' || stage === 'code') { import('./flight'); fetch(`${document.body.dataset.base}/dots.json`); }
+  if (stage === 'anagram' || stage === 'italy' || stage === 'code') { import('./flight'); fetch(`${document.body.dataset.base}/dots.json`); }
   document.querySelectorAll('.screen').forEach((el) => el.classList.toggle('active', el.id === `s-${stage}`));
-  ({ intro: () => {}, quiz: renderQuestion, anagram: renderAnagram, code: () => {}, flight: startFlight, ticket: showTicket })[stage]();
+  ({ intro: () => {}, quiz: renderQuestion, anagram: renderAnagram, italy: () => confetti(1, IT_COLORS), code: () => {}, flight: startFlight, ticket: showTicket })[stage]();
 }
 document.querySelectorAll<HTMLElement>('[data-go]').forEach((b) => b.addEventListener('click', () => go(b.dataset.go as Stage)));
 
@@ -164,12 +166,13 @@ function drawSlots() {
       slots.classList.add('win');
       vibrate([30, 50, 30, 50, 80]);
       $('#ana-hint').textContent = 'Tak!! 🎉';
-      setTimeout(() => go('code'), 1400);
+      setTimeout(() => go('italy'), 1400);
     } else {
       tries++;
       vibrate([80, 40, 80]);
       void slots.offsetWidth; slots.classList.add('shake');
-      const hints = ['Nie tym razem… spróbuj jeszcze raz.', 'Podpowiedź: zaczyna się na „Z”.', 'Podpowiedź: Z _ _ _ _ H', 'Z U _ _ _ H — dasz radę!'];
+      const w = SECRET_WORD;
+      const hints = ['Nie tym razem… spróbuj jeszcze raz.', `Podpowiedź: zaczyna się na „${w[0]}”.`, `Podpowiedź: ${w[0]} _ _ _ _ ${w.at(-1)}`, `${w.slice(0, 2)} _ _ _ ${w.at(-1)} — dasz radę!`];
       $('#ana-hint').textContent = hints[Math.min(tries - 1, hints.length - 1)];
       setTimeout(() => { picked = []; drawSlots(); }, 700);
     }
@@ -208,7 +211,7 @@ async function startFlight() {
   flightRunning = true;
   $('#arrival').hidden = true;
   $('#hud').style.opacity = '1';
-  $('#hud-dest').textContent = '???';
+  $('#hud-dest').textContent = 'PMO';
   try {
     const { runFlight } = await import('./flight');
     await runFlight({
@@ -216,6 +219,7 @@ async function startFlight() {
       labels: $('#labels'),
       base: document.body.dataset.base || '',
       onProgress: (p, text) => { $('#hud-bar').style.width = `${p * 100}%`; if (text) $('#hud-text').textContent = text; },
+      onTwist: () => { $('#hud-dest').innerHTML = '<s>PMO</s> ???'; vibrate([100, 60, 100]); },
       onReveal: () => { $('#hud-dest').textContent = 'ZRH'; vibrate([50, 50, 50, 50, 200]); },
     });
   } catch (e) {
@@ -245,9 +249,9 @@ function showTicket() {
 }
 $('#replay').addEventListener('click', () => go('flight'));
 
-async function confetti(power: number) {
+const IT_COLORS = ['#009246', '#f1f2f1', '#ce2b37'];
+async function confetti(power: number, colors = ['#e1251b', '#ffffff', '#ff4b3e', '#ffd166']) {
   const { default: c } = await import('canvas-confetti');
-  const colors = ['#e1251b', '#ffffff', '#ff4b3e', '#ffd166'];
   c({ particleCount: 140 * power, spread: 90, origin: { y: 0.7 }, colors, disableForReducedMotion: true });
   setTimeout(() => c({ particleCount: 80 * power, angle: 60, spread: 70, origin: { x: 0, y: 0.8 }, colors }), 250);
   setTimeout(() => c({ particleCount: 80 * power, angle: 120, spread: 70, origin: { x: 1, y: 0.8 }, colors }), 400);

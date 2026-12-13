@@ -16,6 +16,7 @@
     "three": "^0.187.0"
   },
   "devDependencies": {
+    "@types/canvas-confetti": "^1.9.0",
     "@types/three": "^0.187.0",
     "d3-geo": "^3.1.2",
     "qrcode": "^1.5.4",

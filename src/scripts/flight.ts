@@ -1,10 +1,12 @@
 import * as THREE from 'three';
+import { FAKE } from '../data/trip';
 
 interface Opts {
   canvas: HTMLCanvasElement;
   labels: HTMLElement;
   base: string;
   onProgress: (p: number, text?: string) => void;
+  onTwist: () => void;
   onReveal: () => void;
 }
 
@@ -71,27 +73,30 @@ export async function runFlight(o: Opts): Promise<void> {
   );
   scene.add(atmo);
 
-  /* kropki lądu */
+  /* kropki lądu – Włochy na zielono (podpucha), Szwajcaria zapala się na czerwono przy finale */
   let dotMat!: THREE.PointsMaterial;
   const DOT_PX = 2.6; // stały rozmiar kropki w px CSS
   const fitDots = () => {
     const d = camera.position.distanceTo(camTarget) || 1;
     dotMat.size = (DOT_PX * d) / (o.canvas.clientHeight * 0.5) / Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
   };
+  const n = dots.length / 2;
+  const colAttr = new THREE.BufferAttribute(new Float32Array(n * 3), 3);
+  const wIt = new Float32Array(n), wCh = new Float32Array(n);
   {
-    const n = dots.length / 2, pos = new Float32Array(n * 3), col = new Float32Array(n * 3);
-    const ch = ll(46.8, 8.2).normalize(); // Szwajcaria
-    const c1 = new THREE.Color(0x7c8dd8), c2 = new THREE.Color(0xff4b3e), c = new THREE.Color();
+    const pos = new Float32Array(n * 3);
+    const ch = ll(46.8, 8.2).normalize();
+    const italy = [[45.6, 9.5], [45.4, 11.6], [44.5, 11.2], [43.5, 11.4], [42.4, 12.7], [41.6, 13.9], [41.0, 15.2], [40.5, 16.3],
+      [39.3, 16.4], [38.5, 16.1], [37.7, 14.4], [37.8, 13.0], [37.3, 14.9], [40.3, 9.1], [39.4, 9.0], [40.8, 17.3], [44.9, 8.0]]
+      .map(([a, o2]) => ll(a, o2).normalize());
     for (let i = 0; i < n; i++) {
       const v = ll(dots[i * 2], dots[i * 2 + 1], R * 1.001);
       pos.set([v.x, v.y, v.z], i * 3);
-      const d = v.clone().normalize().angleTo(ch);
-      c.copy(c1).lerp(c2, clamp01(1 - d / 0.035));
-      col.set([c.r, c.g, c.b], i * 3);
+      const u = v.clone().normalize();
+      wCh[i] = clamp01(1 - u.angleTo(ch) / 0.035);
+      wIt[i] = clamp01(1.4 - Math.min(...italy.map((c) => u.angleTo(c))) / 0.016) * (1 - wCh[i]);
     }
-    const g = new THREE.BufferGeometry()
-      .setAttribute('position', new THREE.BufferAttribute(pos, 3))
-      .setAttribute('color', new THREE.BufferAttribute(col, 3));
+    const g = new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(pos, 3)).setAttribute('color', colAttr);
     const cv = document.createElement('canvas');
     cv.width = cv.height = 32;
     const c2d = cv.getContext('2d')!;
@@ -99,17 +104,51 @@ export async function runFlight(o: Opts): Promise<void> {
     dotMat = new THREE.PointsMaterial({ size: 0.01, vertexColors: true, transparent: true, opacity: 0.95, alphaMap: new THREE.CanvasTexture(cv), alphaTest: 0.3 });
     globe.add(new THREE.Points(g, dotMat));
   }
+  const cBase = new THREE.Color(0x7c8dd8), cIt = new THREE.Color(0x2fd27a), cCh = new THREE.Color(0xff4b3e), cTmp = new THREE.Color();
+  let lastTint = -1;
+  const tint = (it: number, chv: number) => {
+    const key = Math.round(it * 40) * 100 + Math.round(chv * 40);
+    if (key === lastTint) return;
+    lastTint = key;
+    const arr = colAttr.array as Float32Array;
+    for (let i = 0; i < n; i++) {
+      cTmp.copy(cBase).lerp(cIt, wIt[i] * it).lerp(cCh, wCh[i] * chv);
+      arr[i * 3] = cTmp.r; arr[i * 3 + 1] = cTmp.g; arr[i * 3 + 2] = cTmp.b;
+    }
+    colAttr.needsUpdate = true;
+  };
+  tint(0, 0);
 
-  /* trasa */
-  const a = ll(WAW.lat, WAW.lon), b = ll(ZRH.lat, ZRH.lon);
+  /* trasa: WAW → niby na Sycylię… i zawrotka nad Alpami do ZRH */
+  const a = ll(WAW.lat, WAW.lon), b = ll(ZRH.lat, ZRH.lon), fake = ll(FAKE.lat, FAKE.lon);
+  const way = [[WAW.lat, WAW.lon], [50.6, 19.0], [49.0, 16.9], [47.5, 14.9], [46.3, 13.2], [45.6, 11.9], [45.7, 10.6], [46.4, 9.5], [47.0, 8.9], [ZRH.lat, ZRH.lon]]
+    .map(([la, lo]) => ll(la, lo));
+  const surf = new THREE.CatmullRomCurve3(way, false, 'centripetal');
   const pts: THREE.Vector3[] = [];
-  const N = 120;
+  const N = 240;
   for (let i = 0; i <= N; i++) {
     const t = i / N;
-    const v = new THREE.Vector3().copy(a).normalize().lerp(b.clone().normalize(), t).normalize();
-    pts.push(v.multiplyScalar(R * (1 + 0.035 * Math.sin(Math.PI * t))));
+    pts.push(surf.getPointAt(t).normalize().multiplyScalar(R * (1 + 0.03 * Math.sin(Math.PI * t))));
   }
   const curve = new THREE.CatmullRomCurve3(pts);
+  // moment zawrotki = punkt trasy najbliższy (45.6, 11.9)
+  const turnPt = ll(45.6, 11.9).normalize();
+  let U_TURN = 0.5, best = 9;
+  for (let i = 0; i <= 200; i++) {
+    const d = curve.getPointAt(i / 200).normalize().angleTo(turnPt);
+    if (d < best) { best = d; U_TURN = i / 200; }
+  }
+
+  /* „planowana” trasa na Sycylię – przerywana */
+  const planPts: THREE.Vector3[] = [];
+  for (let i = 0; i <= 80; i++) {
+    const t = i / 80;
+    planPts.push(a.clone().normalize().lerp(fake.clone().normalize(), t).normalize().multiplyScalar(R * (1.004 + 0.02 * Math.sin(Math.PI * t))));
+  }
+  const plan = new THREE.Line(new THREE.BufferGeometry().setFromPoints(planPts),
+    new THREE.LineDashedMaterial({ color: 0x2fd27a, dashSize: 0.012, gapSize: 0.01, transparent: true, opacity: 0 }));
+  plan.computeLineDistances();
+  globe.add(plan);
   const RAD = 8, SEG = 200;
   const tubeGeo = new THREE.TubeGeometry(curve, SEG, 0.0026, RAD, false);
   const tube = new THREE.Mesh(tubeGeo, new THREE.MeshBasicMaterial({ color: 0xff4b3e }));
@@ -136,6 +175,9 @@ export async function runFlight(o: Opts): Promise<void> {
   };
   const ringA = mkRing(a, 0xffffff);
   const ringB = mkRing(b, 0xff4b3e);
+  const ringF = mkRing(fake, 0x2fd27a);
+  const zrhMarks = globe.children.slice(-4, -2); // ring + kropka ZRH
+  zrhMarks.forEach((m) => (m.visible = false));
   const shock = new THREE.Mesh(new THREE.RingGeometry(0.01, 0.014, 64), new THREE.MeshBasicMaterial({ color: 0xff4b3e, transparent: true, opacity: 0, side: THREE.DoubleSide, depthWrite: false }));
   shock.position.copy(ringB.position); shock.quaternion.copy(ringB.quaternion);
   globe.add(shock);
@@ -171,8 +213,8 @@ export async function runFlight(o: Opts): Promise<void> {
   scene.add(sun);
 
   /* etykiety HTML */
-  o.labels.innerHTML = '<div class="lbl">Warszawa</div><div class="lbl dest">???</div>';
-  const [lA, lB] = Array.from(o.labels.children) as HTMLElement[];
+  o.labels.innerHTML = `<div class="lbl">Warszawa</div><div class="lbl dest">???</div><div class="lbl it">${FAKE.city} 🇮🇹</div>`;
+  const [lA, lB, lF] = Array.from(o.labels.children) as HTMLElement[];
   const place = (el: HTMLElement, p: THREE.Vector3) => {
     const w = globe.localToWorld(p.clone());
     const facing = w.clone().normalize().dot(camera.position.clone().sub(w).normalize()) > 0.1;
@@ -180,10 +222,10 @@ export async function runFlight(o: Opts): Promise<void> {
     el.style.transform = `translate(${(s.x * 0.5 + 0.5) * o.canvas.clientWidth}px, ${(-s.y * 0.5 + 0.5) * o.canvas.clientHeight}px) translate(-50%, -150%)`;
     el.style.opacity = facing && s.z < 1 ? el.dataset.o ?? '1' : '0';
   };
-  lA.dataset.o = '0'; lB.dataset.o = '0';
+  lA.dataset.o = '0'; lB.dataset.o = '0'; lF.dataset.o = '0';
 
   /* oś czasu (sekundy) */
-  const T_INTRO = 3.2, T_FLY = 7.5, T_END = 3.0;
+  const T_INTRO = 3.2, T_FLY = 11, T_END = 3.0;
   const TOTAL = T_INTRO + T_FLY + T_END;
 
   // obrót globusa tak, by Europa była „z przodu”
@@ -202,15 +244,17 @@ export async function runFlight(o: Opts): Promise<void> {
   camera.position.copy(camFar);
 
   const texts: [number, string][] = [
-    [0, 'Przygotowanie do startu…'],
-    [T_INTRO, 'Start z Warszawy ✈️'],
-    [T_INTRO + T_FLY * 0.35, 'Lecimy nad Czechami…'],
-    [T_INTRO + T_FLY * 0.6, 'Na horyzoncie Alpy 🏔️'],
-    [T_INTRO + T_FLY * 0.85, 'Podchodzimy do lądowania…'],
-    [T_INTRO + T_FLY, 'Witamy w Zurychu! 🇨🇭'],
+    [-1, 'Przygotowanie do startu…'],
+    [0, `Start z Warszawy ✈️ Kierunek: ${FAKE.city} 🍋`],
+    [U_TURN * 0.35, 'Mamma mia, już czuć cannoli… 🤌'],
+    [U_TURN * 0.7, 'Pod nami Dolomity – to już znamy. Lecimy dalej na południe! 🌋'],
+    [U_TURN * 0.93, 'Hmm… chwila… 🤔'],
+    [U_TURN + 0.03, 'Zmiana kursu! 🔀'],
+    [U_TURN + (1 - U_TURN) * 0.6, 'Podchodzimy do lądowania…'],
+    [1.01, 'Żartowałem! 😜'],
   ];
   let lastText = '';
-  let revealed = false;
+  let revealed = false, twisted = false, tw0 = 0;
 
   return new Promise((resolve) => {
     const t0 = performance.now();
@@ -224,8 +268,12 @@ export async function runFlight(o: Opts): Promise<void> {
         camPos.lerpVectors(camFar, camEurope, ease(k));
         camTarget.set(0, 0, 0).lerp(new THREE.Vector3(0, 0, 0.95), ease(k));
       }
-      lA.dataset.o = k > 0.7 ? '1' : '0';
-      lB.dataset.o = k > 0.7 ? '1' : '0';
+      if (!twisted) {
+        lA.dataset.o = k > 0.7 ? '1' : '0';
+        lF.dataset.o = k > 0.7 ? '1' : '0';
+        (plan.material as THREE.LineDashedMaterial).opacity = 0.8 * ease(k);
+        tint(ease(k), 0);
+      }
 
       // 2) lot
       const f = clamp01((t - T_INTRO) / T_FLY);
@@ -246,13 +294,28 @@ export async function runFlight(o: Opts): Promise<void> {
         // kamera za samolotem, z góry
         const wp = globe.localToWorld(p.clone());
         const dir = globe.localToWorld(n.clone()).sub(wp).normalize();
-        const zoomIn = Math.sin(Math.PI * f); // najbliżej w połowie lotu
-        tmp.copy(wp).normalize().multiplyScalar(1 + 0.62 - 0.2 * zoomIn);
+        const zoomIn = Math.sin(Math.PI * fe);
+        const atTurn = Math.exp(-(((fe - U_TURN) / 0.12) ** 2)); // oddal przy zawrotce
+        tmp.copy(wp).normalize().multiplyScalar(1 + 0.6 - 0.2 * zoomIn + 0.28 * atTurn);
         tmp.addScaledVector(dir, -0.05).add(new THREE.Vector3(0, -0.32, 0));
         tmp2.copy(camPos).lerp(tmp, 0.05);
         if (f > 0) camPos.copy(tmp2);
         camTarget.lerp(wp, 0.08);
         o.onProgress(fe);
+        if (!twisted && fe > U_TURN) {
+          twisted = true;
+          tw0 = t;
+          zrhMarks.forEach((m) => (m.visible = true));
+          lB.dataset.o = '1';
+          lF.textContent = `${FAKE.city} ❌`;
+          o.onTwist();
+        }
+        if (twisted) {
+          const q = clamp01((t - tw0) / 1.5);
+          (plan.material as THREE.LineDashedMaterial).opacity = 0.8 * (1 - q);
+          lF.dataset.o = String(1 - 0.6 * q);
+          tint(1 - q, 0);
+        }
       }
 
       // 3) przylot
@@ -267,6 +330,7 @@ export async function runFlight(o: Opts): Promise<void> {
         tmp.copy(wb).normalize().multiplyScalar(1.5).add(new THREE.Vector3(0, -0.3, 0));
         camPos.lerp(tmp, 0.04);
         camTarget.lerp(wb, 0.06);
+        tint(0, ease(e));
         const s = 1 + e * 9;
         shock.scale.setScalar(s);
         (shock.material as THREE.MeshBasicMaterial).opacity = (1 - e) * 0.9;
@@ -276,15 +340,17 @@ export async function runFlight(o: Opts): Promise<void> {
       // pulsowanie znaczników
       const pulse = 1 + 0.35 * Math.sin(now / 250);
       ringA.scale.setScalar(pulse);
+      ringF.scale.setScalar(twisted ? 0.7 : pulse);
       ringB.scale.setScalar(revealed ? 1.6 + 0.5 * Math.sin(now / 180) : pulse);
 
-      const tx = texts.filter(([at]) => t >= at).pop()![1];
+      const prog = t < T_INTRO ? -1 : t >= T_INTRO + T_FLY ? 1.01 : fe;
+      const tx = texts.filter(([at]) => prog >= at).pop()![1];
       if (tx !== lastText) { lastText = tx; o.onProgress(fe, tx); }
 
       camera.position.copy(camPos);
       camera.lookAt(camTarget);
       fitDots();
-      place(lA, a); place(lB, b);
+      place(lA, a); place(lB, b); place(lF, fake);
       renderer.render(scene, camera);
 
       if (t < TOTAL) requestAnimationFrame(frame);
@@ -295,7 +361,7 @@ export async function runFlight(o: Opts): Promise<void> {
           ringB.scale.setScalar(1.6 + 0.5 * Math.sin(n2 / 180));
           globe.rotateOnAxis(b.clone().normalize(), 0.0008);
           camera.lookAt(camTarget);
-          place(lA, a); place(lB, b);
+          place(lA, a); place(lB, b); place(lF, fake);
           renderer.render(scene, camera);
           requestAnimationFrame(idle);
         };

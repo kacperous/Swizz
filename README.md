@@ -1,9 +1,9 @@
 # 🎁 Swizz – prezent urodzinowy
 
-Mobilna strona-zagadka (Astro + three.js): quiz z tropami → anagram → kod z prezentu → animacja lotu 3D WAW → ZRH → bilet z odliczaniem i dodawaniem do kalendarza.
+Mobilna strona-zagadka (Astro + three.js): 7 zagadek z tropami → anagram **SYCYLIA** (podpucha 🇮🇹) → kod z prezentu → animacja lotu 3D „do Palermo”, która nad Alpami zawraca do **Zurychu** → bilet z odliczaniem i dodawaniem do kalendarza.
 
 ## Edycja
-Wszystko w `src/data/trip.ts`: pytania, tropy, **kod z karteczki** (`GIFT_CODE`, domyślnie `1504`), podpis.
+Wszystko w `src/data/trip.ts`: pytania, tropy, hasło-podpucha (`SECRET_WORD` – liczba liter = liczba pytań), fałszywy cel lotu (`FAKE`), **kod z karteczki** (`GIFT_CODE`, domyślnie `1504`), podpis.
 
 ## Lokalnie
 ```bash
