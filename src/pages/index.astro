@@ -1,0 +1,193 @@
+---
+import '../styles/global.css';
+import { NAME, FLIGHTS, GIFT_HINT, DEPARTURE_ISO, SIGNATURE } from '../data/trip';
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+
+const gcal = (f: (typeof FLIGHTS)[number]) => {
+  const p = new URLSearchParams({
+    action: 'TEMPLATE',
+    text: `✈️ ${f.no} ${f.from.city} → ${f.to.city}`,
+    dates: `${f.startUtc}/${f.endUtc}`,
+    details: `SWISS ${f.no} (${f.operator})\nWylot ${f.dep} – przylot ${f.arr} (czas lokalny)\n${f.cls}`,
+    location: `${f.from.airport} (${f.from.code})`,
+  });
+  return `https://calendar.google.com/calendar/render?${p}`;
+};
+---
+<!doctype html>
+<html lang="pl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1" />
+    <meta name="theme-color" content="#0b1026" />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <title>Dla {NAME} 🎁</title>
+    <link rel="icon" href={`${base}/favicon.svg`} type="image/svg+xml" />
+    <link rel="preload" href={`${base}/dots.json`} as="fetch" crossorigin />
+  </head>
+  <body data-base={base}>
+    <div id="stars" aria-hidden="true"></div>
+
+    <!-- 0. START -->
+    <section class="screen active" id="s-intro">
+      <div class="wrap center">
+        <div class="gift-emoji float">🎁</div>
+        <p class="kicker">Wszystkiego najlepszego</p>
+        <h1 class="hero">{NAME}</h1>
+        <p class="lead">Mam dla Ciebie prezent, ale&nbsp;nie&nbsp;dostaniesz go tak łatwo.<br />Gdzieś czeka na Ciebie podróż. <b>Dokąd?</b> Musisz to odkryć sama.</p>
+        <ul class="rules">
+          <li><span>🧩</span> 6 zagadek – każda daje trop i jedną literę</li>
+          <li><span>⏳</span> Zła odpowiedź = chwila kary</li>
+          <li><span>🔐</span> Na końcu zamek, którego klucz masz… w realu</li>
+        </ul>
+        <button class="btn primary" data-go="quiz">Zaczynam</button>
+      </div>
+    </section>
+
+    <!-- 1. QUIZ -->
+    <section class="screen" id="s-quiz">
+      <div class="wrap">
+        <div class="topbar">
+          <div class="progress" id="progress"></div>
+          <div class="letters" id="letters" aria-label="Zebrane litery"></div>
+        </div>
+        <div class="card" id="q-card">
+          <p class="q-num" id="q-num"></p>
+          <h2 class="q-text" id="q-text"></h2>
+          <div class="options" id="q-options"></div>
+          <div class="penalty" id="penalty" hidden>
+            <span>Pudło! Spokojnie…</span>
+            <b id="penalty-sec">4</b>
+          </div>
+        </div>
+        <div class="card clue" id="clue" hidden>
+          <div class="clue-emoji" id="clue-emoji"></div>
+          <p class="kicker">Trop</p>
+          <p class="clue-text" id="clue-text"></p>
+          <div class="won-letter">Zdobywasz literę <b id="clue-letter"></b></div>
+          <button class="btn primary" id="clue-next">Dalej</button>
+        </div>
+        <details class="clues-log" id="clues-log" hidden>
+          <summary>Twoje tropy</summary>
+          <ul id="clues-list"></ul>
+        </details>
+      </div>
+    </section>
+
+    <!-- 2. ANAGRAM -->
+    <section class="screen" id="s-anagram">
+      <div class="wrap center">
+        <p class="kicker">Zagadka finałowa</p>
+        <h2 class="title">Ułóż z liter nazwę miasta</h2>
+        <p class="lead small">Masz wszystkie tropy. Góry, franki, kwadratowa flaga… i&nbsp;największe miasto, które nie&nbsp;jest stolicą.</p>
+        <div class="slots" id="slots"></div>
+        <div class="tiles" id="tiles"></div>
+        <p class="hint" id="ana-hint"></p>
+        <details class="clues-log">
+          <summary>Przypomnij tropy</summary>
+          <ul id="clues-list-2"></ul>
+        </details>
+      </div>
+    </section>
+
+    <!-- 3. KOD -->
+    <section class="screen" id="s-code">
+      <div class="wrap center">
+        <div class="lock" id="lock">🔒</div>
+        <h2 class="title">Ostatni zamek</h2>
+        <p class="lead small">Wpisz 4-cyfrowy kod.<br /><b>{GIFT_HINT}</b></p>
+        <div class="pin" id="pin"><i></i><i></i><i></i><i></i></div>
+        <div class="keypad" id="keypad">
+          {[1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => <button data-k={n}>{n}</button>)}
+          <span></span><button data-k="0">0</button><button data-k="del" aria-label="Usuń">⌫</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. LOT 3D -->
+    <section class="screen" id="s-flight">
+      <canvas id="globe"></canvas>
+      <div class="labels" id="labels"></div>
+      <div class="flight-hud" id="hud">
+        <div class="hud-row"><b>WAW</b><span class="hud-line"><i id="hud-bar"></i></span><b id="hud-dest">???</b></div>
+        <p id="hud-text">Przygotowanie do startu…</p>
+      </div>
+      <div class="arrival" id="arrival" hidden>
+        <p class="kicker">15.04.2027 · 16:50</p>
+        <h1 class="hero big">Zurych <span class="flag">🇨🇭</span></h1>
+        <p class="lead">Lecisz do Szwajcarii!</p>
+        <button class="btn primary" data-go="ticket">Pokaż bilet</button>
+      </div>
+    </section>
+
+    <!-- 5. BILET -->
+    <section class="screen" id="s-ticket">
+      <div class="wrap">
+        <div class="center">
+          <p class="kicker">Rezerwacja potwierdzona ✓</p>
+          <h1 class="hero mid">Zurych, 15–19 kwietnia 2027</h1>
+          <p class="lead small">4 noce · góry, jezioro i zdecydowanie za dużo czekolady.</p>
+        </div>
+
+        <div class="countdown" id="countdown" data-iso={DEPARTURE_ISO}>
+          <div><b data-u="d">0</b><span>dni</span></div>
+          <div><b data-u="h">0</b><span>godz.</span></div>
+          <div><b data-u="m">0</b><span>min</span></div>
+          <div><b data-u="s">0</b><span>sek.</span></div>
+        </div>
+
+        {FLIGHTS.map((f, i) => (
+          <article class="pass">
+            <header>
+              <span class="brand">✚ SWISS</span>
+              <span class="dir">{i === 0 ? 'Wylot' : 'Powrót'}</span>
+            </header>
+            <div class="route">
+              <div>
+                <b>{f.from.code}</b>
+                <span>{f.from.city}</span>
+                <em>{f.dep}</em>
+              </div>
+              <div class="plane-line"><span>✈</span><small>{f.duration}</small></div>
+              <div class="r">
+                <b>{f.to.code}</b>
+                <span>{f.to.city}</span>
+                <em>{f.arr}</em>
+              </div>
+            </div>
+            <div class="tear"></div>
+            <dl>
+              <div><dt>Pasażer</dt><dd>{NAME}</dd></div>
+              <div><dt>Data</dt><dd>{f.dateLabel}</dd></div>
+              <div><dt>Lot</dt><dd>{f.no}</dd></div>
+              <div><dt>Klasa</dt><dd>{f.cls}</dd></div>
+              <div class="wide"><dt>Obsługuje</dt><dd>{f.operator}</dd></div>
+            </dl>
+            <a class="btn ghost sm" href={gcal(f)} target="_blank" rel="noopener">+ Kalendarz Google</a>
+          </article>
+        ))}
+
+        <div class="card info">
+          <h3>Dobrze wiedzieć</h3>
+          <ul>
+            <li>🎒 Taryfa Economy Basic – <b>bez bagażu rejestrowanego</b>, pakujemy się sprytnie.</li>
+            <li>🕐 Wszystkie godziny są czasem lokalnym (w Szwajcarii jest tak samo jak w Polsce).</li>
+            <li>🪪 Wystarczy dowód osobisty – Szwajcaria jest w strefie Schengen.</li>
+            <li>🎫 Kod rezerwacji i pełny bilet dostaniesz ode mnie osobiście 😉</li>
+          </ul>
+        </div>
+
+        <div class="cal">
+          <a class="btn primary" href={`${base}/zurych.ics`} download="zurych.ics">📅 Dodaj oba loty do kalendarza</a>
+          <p class="tiny">iPhone: otwórz plik i stuknij „Dodaj wszystko”.</p>
+        </div>
+
+        <button class="btn link" id="replay">↺ Obejrzyj lot jeszcze raz</button>
+        <p class="sign">{SIGNATURE}</p>
+      </div>
+    </section>
+
+    <script src="../scripts/main.ts"></script>
+  </body>
+</html>
