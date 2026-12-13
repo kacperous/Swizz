@@ -5,7 +5,7 @@
 export const NAME = 'Wiktoria';
 
 /** Podpis na samym dole biletu – zmień na swój. */
-export const SIGNATURE = 'Wszystkiego najlepszego! ❤️';
+export const SIGNATURE = 'Wesołych Świąt i wszystkiego najlepszego! 🎄❤️';
 
 /** Kod z karteczki przy słodyczach (4 cyfry). 1504 = 15.04 – dzień wylotu. */
 export const GIFT_CODE = '1504';

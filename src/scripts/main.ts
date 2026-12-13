@@ -26,6 +26,17 @@ const LETTER_ORDER = [3, 0, 5, 1, 4, 2].map((i) => SECRET_WORD[i]);
   }
 }
 
+/* ── śnieg na ekranie startowym ─────── */
+{
+  const s = $('#snow');
+  for (let i = 0; i < 28; i++) {
+    const el = document.createElement('i');
+    el.textContent = Math.random() < 0.5 ? '❄' : '•';
+    el.style.cssText = `left:${Math.random() * 100}%;font-size:${8 + Math.random() * 12}px;--d:${7 + Math.random() * 8}s;--dl:${-Math.random() * 15}s;--x:${-40 + Math.random() * 80}px`;
+    s.appendChild(el);
+  }
+}
+
 /* ── nawigacja ─────────────────────────── */
 function go(stage: Stage) {
   state.stage = stage;
