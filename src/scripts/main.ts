@@ -172,7 +172,7 @@ function drawSlots() {
       vibrate([80, 40, 80]);
       void slots.offsetWidth; slots.classList.add('shake');
       const w = SECRET_WORD;
-      const hints = ['Nie tym razem… spróbuj jeszcze raz.', `Podpowiedź: zaczyna się na „${w[0]}”.`, `Podpowiedź: ${w[0]} _ _ _ _ ${w.at(-1)}`, `${w.slice(0, 2)} _ _ _ ${w.at(-1)} — dasz radę!`];
+      const hints = ['Nie tym razem… spróbuj jeszcze raz.', `Podpowiedź: zaczyna się na „${w[0]}”.`, `Podpowiedź: ${w[0]} ${'_ '.repeat(w.length - 2)}${w[w.length - 1]}`, `${w[0]} ${w[1]} ${'_ '.repeat(w.length - 3)}${w[w.length - 1]} — dasz radę!`];
       $('#ana-hint').textContent = hints[Math.min(tries - 1, hints.length - 1)];
       setTimeout(() => { picked = []; drawSlots(); }, 700);
     }
@@ -206,10 +206,71 @@ $('#keypad').addEventListener('click', (e) => {
 
 /* ── lot 3D ────────────────────────────── */
 let flightRunning = false;
+function caption(html: string, kind: string = 'normal') {
+  const box = $('#captions');
+  box.querySelectorAll('.cap').forEach((el) => { el.classList.add('out'); setTimeout(() => el.remove(), 600); });
+  const el = document.createElement('div');
+  el.className = `cap ${kind}`;
+  el.innerHTML = html;
+  box.appendChild(el);
+  if (kind === 'alert') { vibrate([200, 80, 200]); document.getElementById('s-flight')!.classList.add('quake'); setTimeout(() => document.getElementById('s-flight')!.classList.remove('quake'), 700); }
+}
+/** „Czy na pewno Twoim marzeniem była Sycylia?” – TAK ucieka spod palca, działa tylko NIE */
+function ask(): Promise<void> {
+  return new Promise((resolve) => {
+    const box = $('#ask'), yes = $<HTMLButtonElement>('#ask-yes'), no = $<HTMLButtonElement>('#ask-no'), hint = $('#ask-hint');
+    const taunts = ['Hmm… nie tak szybko 😏', 'Ten przycisk chyba się boi 🙈', 'TAK jest dziś nieczynne 🚧', 'Spróbuj tego drugiego 😉', 'Serio? 🤨', 'No dawaj, kliknij NIE 👇'];
+    let dodges = 0, lastDodge = 0;
+    yes.removeAttribute('style');
+    yes.classList.remove('loose');
+    hint.innerHTML = '&nbsp;';
+    box.hidden = false;
+    void box.offsetWidth;
+    box.classList.add('show');
+    const dodge = (e: Event) => {
+      e.preventDefault();
+      e.stopPropagation();
+      if (performance.now() - lastDodge < 300) return; // jedno stuknięcie = jedna ucieczka
+      lastDodge = performance.now();
+      const W = innerWidth, H = innerHeight;
+      const scale = Math.max(0.35, 1 - dodges * 0.12);
+      const bw = yes.offsetWidth * scale, bh = yes.offsetHeight * scale;
+      const r = no.getBoundingClientRect();
+      let x = 0, y = 0;
+      for (let k = 0; k < 20; k++) { // nie lądujemy na NIE ani tam, gdzie był palec
+        x = 16 + Math.random() * (W - bw - 32);
+        y = H * 0.12 + Math.random() * (H * 0.72 - bh);
+        const overNo = x < r.right + 10 && x + bw > r.left - 10 && y < r.bottom + 10 && y + bh > r.top - 10;
+        if (!overNo) break;
+      }
+      yes.classList.add('loose');
+      yes.style.left = `${x}px`;
+      yes.style.top = `${y}px`;
+      yes.style.transform = `scale(${scale}) rotate(${(Math.random() - 0.5) * 30}deg)`;
+      hint.textContent = taunts[dodges % taunts.length];
+      dodges++;
+      vibrate(20);
+    };
+    yes.onpointerdown = dodge;
+    yes.ontouchstart = dodge;
+    yes.onmouseenter = dodge;
+    yes.onclick = dodge;
+    no.onclick = () => {
+      vibrate([30, 40, 30]);
+      box.classList.remove('show');
+      yes.onpointerdown = yes.ontouchstart = yes.onmouseenter = yes.onclick = no.onclick = null;
+      setTimeout(() => { box.hidden = true; resolve(); }, 350);
+    };
+  });
+}
+
 async function startFlight() {
   if (flightRunning) return;
   flightRunning = true;
-  $('#arrival').hidden = true;
+  const reveal = $('#reveal');
+  reveal.hidden = true;
+  reveal.classList.remove('go');
+  $('#captions').innerHTML = '';
   $('#hud').style.opacity = '1';
   $('#hud-dest').textContent = 'PMO';
   try {
@@ -218,16 +279,26 @@ async function startFlight() {
       canvas: $<HTMLCanvasElement>('#globe'),
       labels: $('#labels'),
       base: document.body.dataset.base || '',
-      onProgress: (p, text) => { $('#hud-bar').style.width = `${p * 100}%`; if (text) $('#hud-text').textContent = text; },
-      onTwist: () => { $('#hud-dest').innerHTML = '<s>PMO</s> ???'; vibrate([100, 60, 100]); },
-      onReveal: () => { $('#hud-dest').textContent = 'ZRH'; vibrate([50, 50, 50, 50, 200]); },
+      caption,
+      ask,
+      onProgress: (p) => { $('#hud-bar').style.width = `${p * 100}%`; },
+      onTwist: () => { $('#hud-dest').innerHTML = '<s>PMO</s> ???'; },
+      onReveal: () => {
+        $('#hud').style.opacity = '0';
+        $('#captions').innerHTML = '';
+        reveal.hidden = false;
+        void reveal.offsetWidth;
+        reveal.classList.add('go');
+        vibrate([60, 60, 60, 60, 300]);
+        setTimeout(() => confetti(1.2, ['#e1251b', '#ffffff', '#ff4b3e']), 2600);
+        setTimeout(() => confetti(0.8, ['#e1251b', '#ffffff']), 4200);
+      },
     });
   } catch (e) {
     console.error(e);
+    $('#reveal').hidden = false;
+    $('#reveal').classList.add('go');
   }
-  $('#hud').style.opacity = '0';
-  $('#arrival').hidden = false;
-  confetti(1);
   flightRunning = false;
 }
 

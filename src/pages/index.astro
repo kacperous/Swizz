@@ -124,13 +124,113 @@ const gcal = (f: (typeof FLIGHTS)[number]) => {
       <div class="labels" id="labels"></div>
       <div class="flight-hud" id="hud">
         <div class="hud-row"><b>WAW</b><span class="hud-line"><i id="hud-bar"></i></span><b id="hud-dest">PMO</b></div>
-        <p id="hud-text">Przygotowanie do startu…</p>
       </div>
-      <div class="arrival" id="arrival" hidden>
-        <p class="kicker">Żartowałem! 😜 · 15.04.2027</p>
-        <h1 class="hero big">Zurych <span class="flag">🇨🇭</span></h1>
-        <p class="lead">Lecisz do Szwajcarii!<br /><small>A tropy nie kłamały: wysoko (Alpy), słodko (czekolada), jak w zegarku, trójkątna Toblerone, jezioro, fondue… i&nbsp;po włosku też się dogadasz – to jeden z&nbsp;4 języków urzędowych 🤌</small></p>
-        <button class="btn primary" data-go="ticket">Pokaż bilet</button>
+      <div class="captions" id="captions" aria-live="polite"></div>
+
+      <!-- Pytanie kontrolne przy STOP – TAK ucieka, działa tylko NIE -->
+      <div class="ask" id="ask" hidden>
+        <div class="ask-card">
+          <p class="kicker">Pytanie kontrolne ✋</p>
+          <h2>Czy na pewno Twoim marzeniem od zawsze była Sycylia? 🇮🇹</h2>
+          <div class="ask-btns">
+            <button class="ask-yes" id="ask-yes" type="button">TAK</button>
+            <button class="ask-no" id="ask-no" type="button">NIE</button>
+          </div>
+          <p class="ask-hint" id="ask-hint">&nbsp;</p>
+        </div>
+      </div>
+
+      <!-- Wielkie odsłonięcie -->
+      <div class="reveal" id="reveal" hidden>
+        <svg class="scene" viewBox="0 0 400 800" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+          <defs>
+            <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#1c2a6b" />
+              <stop offset=".45" stop-color="#7a4f9e" />
+              <stop offset=".72" stop-color="#f08a6c" />
+              <stop offset=".9" stop-color="#ffd29a" />
+            </linearGradient>
+            <linearGradient id="lake" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#e88f7a" />
+              <stop offset=".35" stop-color="#6a5a9e" />
+              <stop offset="1" stop-color="#141c4a" />
+            </linearGradient>
+            <linearGradient id="mtnFar" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#b9a6d6" /><stop offset="1" stop-color="#8c7bb8" />
+            </linearGradient>
+            <linearGradient id="mtnMid" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#5d4f8f" /><stop offset="1" stop-color="#3b3470" />
+            </linearGradient>
+            <radialGradient id="sunG"><stop offset="0" stop-color="#fff6d8" /><stop offset=".35" stop-color="#ffd07a" stop-opacity=".9" /><stop offset="1" stop-color="#ff9a6a" stop-opacity="0" /></radialGradient>
+          </defs>
+          <rect width="400" height="800" fill="url(#sky)" />
+          <circle class="l-sun" cx="290" cy="520" r="120" fill="url(#sunG)" />
+          <!-- Alpy daleko -->
+          <path class="l-far" fill="url(#mtnFar)" d="M0 560 L40 520 L70 535 L110 470 L140 505 L175 455 L205 500 L240 440 L265 470 L300 430 L330 480 L360 450 L400 500 L400 600 L0 600Z" />
+          <path class="l-far" fill="#fff" opacity=".85" d="M110 470 L100 482 L112 479 L120 486 L124 478Z M175 455 L165 470 L176 466 L184 472 L188 466Z M240 440 L228 457 L240 452 L248 460 L254 451Z M300 430 L289 446 L300 442 L309 449 L313 442Z" />
+          <!-- Alpy bliżej, z ostrym szczytem -->
+          <path class="l-mid" fill="url(#mtnMid)" d="M0 600 L30 570 L60 585 L95 540 L120 560 L150 505 L168 470 L178 500 L200 530 L230 555 L262 525 L300 560 L340 530 L400 575 L400 640 L0 640Z" />
+          <path class="l-mid" fill="#fff" d="M168 470 L156 500 L166 494 L172 503 L180 496 L178 500Z M95 540 L86 553 L96 549 L103 555Z M262 525 L252 538 L262 535 L270 541Z" opacity=".95" />
+          <!-- jezioro -->
+          <rect class="l-lake" y="632" width="400" height="168" fill="url(#lake)" />
+          <g class="l-lake shimmer" stroke="#ffd7a8" stroke-linecap="round" opacity=".55">
+            <line x1="250" y1="660" x2="320" y2="660" stroke-width="2" />
+            <line x1="235" y1="678" x2="335" y2="678" stroke-width="2" />
+            <line x1="258" y1="698" x2="312" y2="698" stroke-width="2" />
+            <line x1="240" y1="720" x2="330" y2="720" stroke-width="1.5" />
+          </g>
+          <!-- Zurych: brzeg, Fraumünster, Grossmünster, St. Peter -->
+          <g class="l-city" fill="#141a3d">
+            <rect x="0" y="606" width="400" height="30" />
+            <path d="M0 606 L0 590 L18 590 L18 582 L34 582 L34 594 L50 594 L50 586 L64 586 L64 606Z" />
+            <!-- St. Peter (zegar) -->
+            <rect x="74" y="548" width="20" height="60" />
+            <path d="M72 548 L84 512 L96 548Z" />
+            <circle cx="84" cy="560" r="7" fill="#ffd27a" /><circle cx="84" cy="560" r="5.5" fill="#141a3d" />
+            <line x1="84" y1="560" x2="84" y2="556" stroke="#ffd27a" stroke-width="1" /><line x1="84" y1="560" x2="87" y2="560" stroke="#ffd27a" stroke-width="1" />
+            <rect x="98" y="580" width="40" height="28" />
+            <path d="M98 580 L118 566 L138 580Z" />
+            <!-- Fraumünster (smukła wieża) -->
+            <rect x="146" y="560" width="14" height="48" />
+            <path d="M144 560 L153 506 L162 560Z" fill="#1d4a4a" />
+            <rect x="160" y="584" width="34" height="24" />
+            <!-- most -->
+            <path d="M190 612 Q205 600 220 612 Q235 600 250 612 L250 616 L190 616Z" />
+            <!-- Grossmünster (dwie wieże z kopułkami) -->
+            <rect x="252" y="586" width="60" height="22" />
+            <rect x="258" y="546" width="16" height="44" /><rect x="290" y="546" width="16" height="44" />
+            <path d="M256 546 Q266 520 276 546Z M288 546 Q298 520 308 546Z" />
+            <rect x="265" y="516" width="2" height="8" /><rect x="297" y="516" width="2" height="8" />
+            <g fill="#ffd27a" opacity=".85"><rect x="263" y="556" width="6" height="9" rx="3" /><rect x="295" y="556" width="6" height="9" rx="3" /></g>
+            <rect x="318" y="578" width="30" height="30" /><path d="M318 578 L333 566 L348 578Z" />
+            <rect x="352" y="588" width="48" height="20" />
+            <!-- światła w oknach -->
+            <g fill="#ffd27a" opacity=".8">
+              <rect x="104" y="588" width="4" height="5" /><rect x="114" y="588" width="4" height="5" /><rect x="124" y="596" width="4" height="5" />
+              <rect x="166" y="592" width="4" height="5" /><rect x="178" y="592" width="4" height="5" />
+              <rect x="324" y="590" width="4" height="5" /><rect x="336" y="590" width="4" height="5" /><rect x="360" y="595" width="4" height="5" /><rect x="378" y="595" width="4" height="5" />
+              <rect x="8" y="596" width="4" height="5" /><rect x="40" y="598" width="4" height="5" />
+            </g>
+          </g>
+          <!-- odbicie miasta w jeziorze -->
+          <g class="l-lake" fill="#141a3d" opacity=".35" transform="translate(0 1244) scale(1 -1)">
+            <rect x="74" y="568" width="20" height="40" /><rect x="146" y="575" width="14" height="33" /><rect x="258" y="566" width="16" height="42" /><rect x="290" y="566" width="16" height="42" />
+          </g>
+          <!-- łódka -->
+          <g class="l-lake boat"><path d="M150 700 L190 700 L184 708 L156 708Z" fill="#fff" opacity=".9" /><path d="M170 700 L170 672 L186 698Z" fill="#fff" opacity=".9" /></g>
+        </svg>
+
+        <div class="swiss" id="swiss"><i></i><i></i></div>
+
+        <div class="reveal-text">
+          <p class="kicker joke">Żartowałem! 😜</p>
+          <h1 class="zrh" aria-label="Zurych">{'ZURYCH'.split('').map((l, i) => <span style={`--i:${i}`}>{l}</span>)}</h1>
+          <p class="sub">Szwajcaria · 15–19 kwietnia 2027</p>
+          <p class="clues-reveal">Tropy nie kłamały: wysoko (Alpy!), słodko (szwajcarska czekolada!), a&nbsp;po włosku też się tam dogadasz – to jeden z&nbsp;4 języków urzędowych 🤌</p>
+        </div>
+        <div class="reveal-cta">
+          <button class="btn primary" data-go="ticket">Pokaż bilet ✈️</button>
+        </div>
       </div>
     </section>
 
@@ -192,8 +292,8 @@ const gcal = (f: (typeof FLIGHTS)[number]) => {
         </div>
 
         <div class="cal">
-          <a class="btn primary" href={`${base}/zurych.ics`} download="zurych.ics">📅 Dodaj oba loty do kalendarza</a>
-          <p class="tiny">iPhone: otwórz plik i stuknij „Dodaj wszystko”.</p>
+          <a class="btn primary" href={`${base}/zurych.ics`}>📅 Dodaj oba loty do kalendarza</a>
+          <p class="tiny">iPhone: stuknij „Dodaj wszystko” w okienku, które się pokaże.</p>
         </div>
 
         <button class="btn link" id="replay">↺ Obejrzyj lot jeszcze raz</button>

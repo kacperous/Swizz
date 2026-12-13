@@ -27,58 +27,52 @@ export interface Question {
   clue: { emoji: string; text: string };
 }
 
-// Pytania prowadzą prosto na Sycylię 🇮🇹 – ale każdy trop ma ukryte, mega dyskretne
-// drugie dno o Szwajcarii (wysoko, słodko, punktualnie, trójkątna czekolada, fondue…).
+// Wszystko krzyczy „SYCYLIA” 🇮🇹. Szwajcaria to tylko 3 dwuznaczne dziubnięcia,
+// które pasują też do Sycylii: wysoko (Etna / Alpy), słodko (cannoli / czekolada),
+// po włosku się dogadasz (włoski to język urzędowy w Szwajcarii).
 // Po złej odpowiedzi: 4 s blokady i odpowiedzi się tasują.
 export const QUESTIONS: Question[] = [
   {
     q: 'Jaki jest najwyższy czynny wulkan w Europie?',
     options: ['Wezuwiusz', 'Etna', 'Stromboli', 'Hekla'],
     answer: 1,
-    // 🇨🇭 „wysoko” = Alpy
-    clue: { emoji: '🌋', text: 'Będzie wysoko. Naprawdę wysoko.' },
+    clue: { emoji: '🌋', text: 'Będzie wysoko. Bardzo wysoko.' }, // 🇨🇭 Alpy
   },
   {
-    q: 'Jak przywitasz się rano w kawiarni na południu Włoch?',
-    options: ['Buona notte', 'Buongiorno', 'Arrivederci', 'Ciao bella'],
+    q: 'Jak przywitasz się rano w kawiarni w Palermo?',
+    options: ['Buona notte', 'Buongiorno', 'Arrivederci', 'Grazie mille'],
     answer: 1,
-    // 🇨🇭 włoski to jeden z 4 języków urzędowych Szwajcarii
-    clue: { emoji: '🗣️', text: 'Po włosku się dogadasz. Serio, nawet z urzędnikiem.' },
+    clue: { emoji: '🗣️', text: 'Przyda się włoski. Serio, poćwicz.' }, // 🇨🇭 język urzędowy
   },
   {
     q: 'Czym jest sycylijskie cannolo?',
     options: ['Rodzajem makaronu', 'Chrupiącą rurką z ricottą', 'Lodami w bułce', 'Likierem cytrynowym'],
     answer: 1,
-    // 🇨🇭 czekolada
-    clue: { emoji: '🍫', text: 'Będzie słodko. Bardzo, bardzo słodko.' },
+    clue: { emoji: '🍰', text: 'Będzie słodko. Bardzo, bardzo słodko.' }, // 🇨🇭 czekolada
   },
   {
     q: 'Jaka wyspa jest największa na Morzu Śródziemnym?',
     options: ['Sardynia', 'Sycylia', 'Korsyka', 'Kreta'],
     answer: 1,
-    // 🇨🇭 zegarki / punktualność
-    clue: { emoji: '⌚', text: 'Nie spóźnij się na nic. Tam wszystko chodzi jak w zegarku.' },
+    clue: { emoji: '🏝️', text: 'Wyspa, słońce, morze… coraz cieplej! ☀️' },
   },
   {
     q: 'Co przedstawia Trinacria – symbol na fladze Sycylii?',
     options: ['Lwa ze skrzydłami', 'Głowę z trzema nogami', 'Trzy cytryny', 'Wilczycę'],
     answer: 1,
-    // 🇨🇭 Toblerone
-    clue: { emoji: '🔺', text: 'Trójkąt to ważny kształt w tej podróży. Jak w pewnej czekoladzie.' },
+    clue: { emoji: '🍋', text: 'Cytryny wielkie jak pięść. Spakuj okulary przeciwsłoneczne 😎' },
   },
   {
-    q: 'Kiedy Włoch NIE zamówi cappuccino?',
+    q: 'Kiedy prawdziwy Włoch NIE zamówi cappuccino?',
     options: ['Rano do rogalika', 'Po obiedzie', 'Do śniadania', 'Nigdy nie odmawia'],
     answer: 1,
-    // 🇨🇭 jeziora (Zurychskie)
-    clue: { emoji: '⛵', text: 'Woda będzie blisko. Choć niekoniecznie słona 😉' },
+    clue: { emoji: '☕', text: 'Espresso pijemy na stojąco, przy barze. Jak lokalsi.' },
   },
   {
     q: 'Jak nazywają się sycylijskie smażone kule ryżowe?',
     options: ['Gnocchi', 'Arancini', 'Grissini', 'Panzerotti'],
     answer: 1,
-    // 🇨🇭 fondue
-    clue: { emoji: '🧀', text: 'Zjesz dużo sera. Może nawet roztopionego… w garnku.' },
+    clue: { emoji: '🍝', text: 'Arancini, granita, pasta alla Norma… dieta od maja.' },
   },
 ];
 

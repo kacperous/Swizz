@@ -18,15 +18,15 @@ for (let lat = -60; lat <= 80; lat += STEP) {
   const n = Math.max(1, Math.round((360 * Math.cos((lat * Math.PI) / 180)) / STEP));
   for (let i = 0; i < n; i++) {
     const lon = -180 + (i * 360) / n;
-    if (lat > 33 && lat < 62 && lon > -12 && lon < 32) continue; // Europa osobno
+    if (lat > 33 && lat < 64 && lon > -12 && lon < 40) continue; // Europa osobno
     add(lat, lon);
   }
 }
 // Europa – gęściej
 const E = 0.42;
-for (let lat = 33; lat < 62; lat += E) {
+for (let lat = 33; lat < 64; lat += E) {
   const s = E / Math.cos((lat * Math.PI) / 180);
-  for (let lon = -12; lon < 32; lon += s) add(lat, lon);
+  for (let lon = -12; lon < 40; lon += s) add(lat, lon);
 }
 writeFileSync(new URL('../public/dots.json', import.meta.url), JSON.stringify(out));
 console.log('dots:', out.length / 2);
