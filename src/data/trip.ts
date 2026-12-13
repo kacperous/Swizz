@@ -27,50 +27,58 @@ export interface Question {
   clue: { emoji: string; text: string };
 }
 
-// Pytania celowo nie mówią „dokąd” – każde zawęża tylko trochę.
+// Pytania prowadzą prosto na Sycylię 🇮🇹 – ale każdy trop ma ukryte, mega dyskretne
+// drugie dno o Szwajcarii (wysoko, słodko, punktualnie, trójkątna czekolada, fondue…).
 // Po złej odpowiedzi: 4 s blokady i odpowiedzi się tasują.
 export const QUESTIONS: Question[] = [
   {
-    q: 'Który szczyt ma kształt tak charakterystyczny, że trafił na opakowanie słynnej trójkątnej czekolady?',
-    options: ['Mont Blanc', 'Matterhorn', 'Giewont', 'Kilimandżaro'],
+    q: 'Jaki jest najwyższy czynny wulkan w Europie?',
+    options: ['Wezuwiusz', 'Etna', 'Stromboli', 'Hekla'],
     answer: 1,
-    clue: { emoji: '🏔️', text: 'Będzie wysoko. Ta góra ma też drugie imię: Monte Cervino 🤌' },
+    // 🇨🇭 „wysoko” = Alpy
+    clue: { emoji: '🌋', text: 'Będzie wysoko. Naprawdę wysoko.' },
   },
   {
-    q: '„Grüezi!” – ktoś właśnie się z Tobą przywitał. W jakim języku (mniej więcej)?',
-    options: ['Niderlandzkim', 'Niemieckim', 'Duńskim', 'Islandzkim'],
+    q: 'Jak przywitasz się rano w kawiarni na południu Włoch?',
+    options: ['Buona notte', 'Buongiorno', 'Arrivederci', 'Ciao bella'],
     answer: 1,
-    clue: { emoji: '🗣️', text: 'Po niemiecku mówi się w kilku krajach… nawet w kawałku pewnego „buta” 👢' },
+    // 🇨🇭 włoski to jeden z 4 języków urzędowych Szwajcarii
+    clue: { emoji: '🗣️', text: 'Po włosku się dogadasz. Serio, nawet z urzędnikiem.' },
   },
   {
-    q: 'Inżynier wrócił ze spaceru z psem, cały w rzepach – i tak powstał wynalazek. Jaki?',
-    options: ['Zamek błyskawiczny', 'Rzep na buty', 'Długopis', 'Smycz zwijana'],
+    q: 'Czym jest sycylijskie cannolo?',
+    options: ['Rodzajem makaronu', 'Chrupiącą rurką z ricottą', 'Lodami w bułce', 'Likierem cytrynowym'],
     answer: 1,
-    clue: { emoji: '🐕', text: 'Ten wynalazca mieszkał w krainie gór, jezior i świetnego jedzenia.' },
+    // 🇨🇭 czekolada
+    clue: { emoji: '🍫', text: 'Będzie słodko. Bardzo, bardzo słodko.' },
   },
   {
-    q: 'Euro tam nie zadziała (no, prawie). Czym zapłacisz za gorącą czekoladę?',
-    options: ['Koroną', 'Frankiem', 'Forintem', 'Funtem'],
+    q: 'Jaka wyspa jest największa na Morzu Śródziemnym?',
+    options: ['Sardynia', 'Sycylia', 'Korsyka', 'Kreta'],
     answer: 1,
-    clue: { emoji: '💰', text: 'Hmm… a może to trop fałszywy? Nie każdy trop mówi prawdę 😏' },
+    // 🇨🇭 zegarki / punktualność
+    clue: { emoji: '⌚', text: 'Nie spóźnij się na nic. Tam wszystko chodzi jak w zegarku.' },
   },
   {
-    q: 'Co jest prawdą o fladze kraju, który chodzi mi po głowie?',
-    options: ['Ma trzy pasy', 'Jest kwadratowa', 'Ma gwiazdę', 'Ma orła'],
+    q: 'Co przedstawia Trinacria – symbol na fladze Sycylii?',
+    options: ['Lwa ze skrzydłami', 'Głowę z trzema nogami', 'Trzy cytryny', 'Wilczycę'],
     answer: 1,
-    clue: { emoji: '🟥', text: 'Kwadratowe flagi mają tylko dwa kraje. Jeden z nich leży… w samym środku Rzymu 🤔' },
+    // 🇨🇭 Toblerone
+    clue: { emoji: '🔺', text: 'Trójkąt to ważny kształt w tej podróży. Jak w pewnej czekoladzie.' },
   },
   {
-    q: 'Podchwytliwe: co jest stolicą kraju, o którym mówią wszystkie tropy?',
-    options: ['Genewa', 'Berno', 'Bazylea', 'Wiedeń'],
+    q: 'Kiedy Włoch NIE zamówi cappuccino?',
+    options: ['Rano do rogalika', 'Po obiedzie', 'Do śniadania', 'Nigdy nie odmawia'],
     answer: 1,
-    clue: { emoji: '🏙️', text: 'Ale stolice są nudne. Ty polecisz tam, gdzie najładniej 😉' },
+    // 🇨🇭 jeziora (Zurychskie)
+    clue: { emoji: '⛵', text: 'Woda będzie blisko. Choć niekoniecznie słona 😉' },
   },
   {
-    q: 'Który ser słynie z wielkich dziur?',
-    options: ['Mozzarella', 'Ementaler', 'Parmezan', 'Gorgonzola'],
+    q: 'Jak nazywają się sycylijskie smażone kule ryżowe?',
+    options: ['Gnocchi', 'Arancini', 'Grissini', 'Panzerotti'],
     answer: 1,
-    clue: { emoji: '🧀', text: 'Ser to ser. Na pizzę też się nada 🍕' },
+    // 🇨🇭 fondue
+    clue: { emoji: '🧀', text: 'Zjesz dużo sera. Może nawet roztopionego… w garnku.' },
   },
 ];
 
