@@ -36,7 +36,7 @@ const T = {
   leg1: 17, // „lot do Palermo”
   stop: 7, // STOP! / chwila… / PYTANIE (pauza) / zmiana kursu
   leg2: 10, // prawdziwy kurs
-  land: 2.2, // podejście, potem odsłonięcie
+  land: 1.6, // przyziemienie: Zurych zapala się na mapie, potem wielkie odsłonięcie
 };
 const ASK_AT = 3.4, TWIST_AT = 4.9;
 const t1 = T.intro, t2 = t1 + T.leg1, t3 = t2 + T.stop, t4 = t3 + T.leg2, t5 = t4 + T.land;
@@ -438,12 +438,7 @@ export async function runFlight(o: Opts): Promise<void> {
         if (!twisted && s >= TWIST_AT) {
           twisted = true;
           lF.innerHTML = `${FAKE.city} ❌`;
-          lB.dataset.o = '1';
-          swissLbl.dataset.o = '1';
-          swissLbl.classList.add('ch');
-          mB.g.visible = true;
-          finMats.forEach((m) => m.color.set(0xe1251b));
-          swissCross.visible = true;
+          // nic nie zdradzamy – cel zostaje tajny aż do lądowania
           o.onTwist();
         }
         if (twisted) {
@@ -470,8 +465,15 @@ export async function runFlight(o: Opts): Promise<void> {
         plane.visible = e < 0.5;
         draw(trail2, 1);
         if (!revealed) {
+          // JEB – dopiero przy lądowaniu wszystko wychodzi na jaw
           revealed = true;
           lB.innerHTML = 'Zurych 🇨🇭';
+          lB.dataset.o = '1';
+          swissLbl.dataset.o = '1';
+          swissLbl.classList.add('ch');
+          mB.g.visible = true;
+          finMats.forEach((m) => m.color.set(0xe1251b));
+          swissCross.visible = true;
         }
         tint(0, easeOut(e));
         shock.scale.setScalar(1 + e * 10);
