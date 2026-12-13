@@ -15,9 +15,8 @@ Przydatne parametry URL:
 - `?skip=flight` / `?skip=ticket` / `?skip=code` – skok do etapu (do testów)
 
 ## Deploy (GitHub Pages)
-Automatyczny: każdy push na `main` uruchamia workflow `Deploy to GitHub Pages`, który buduje stronę
-i wrzuca wynik na gałąź `gh-pages` (Settings → Pages → Source: *Deploy from a branch* → `gh-pages` / root).
-Strona: `https://kacperous.github.io/Swizz/`.
+Automatyczny: każdy push na `main` uruchamia workflow `Deploy to GitHub Pages`
+(Settings → Pages → Source: **GitHub Actions**). Strona: `https://kacperous.github.io/Swizz/`.
 
 Kod QR: `qr/qr.png` (`npm run qr -- <url>` żeby wygenerować dla innego adresu).
 
