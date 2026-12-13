@@ -36,7 +36,7 @@ export const QUESTIONS: Question[] = [
     q: '„Grüezi!” – ktoś właśnie się z Tobą przywitał. W jakim języku (mniej więcej)?',
     options: ['Niderlandzkim', 'Niemieckim', 'Duńskim', 'Islandzkim'],
     answer: 1,
-    clue: { emoji: '🗣️', text: 'Przyda się „Danke”. Ale to nie Niemcy… chyba.' },
+    clue: { emoji: '🗣️', text: 'Przyda się „Danke”. Ale to nie Niemcy… ani Austria.' },
   },
   {
     q: 'Inżynier wrócił ze spaceru z psem, cały w rzepach – i tak powstał wynalazek. Jaki?',
@@ -51,16 +51,16 @@ export const QUESTIONS: Question[] = [
     clue: { emoji: '💰', text: 'Środek Europy, ale nie Unia Europejska.' },
   },
   {
-    q: 'Co jest prawdą o fladze kraju, do którego lecisz?',
+    q: 'Co jest prawdą o fladze kraju, który chodzi mi po głowie?',
     options: ['Ma trzy pasy', 'Jest kwadratowa', 'Ma gwiazdę', 'Ma orła'],
     answer: 1,
-    clue: { emoji: '🟥', text: 'Kwadratowe flagi mają na świecie tylko dwa kraje.' },
+    clue: { emoji: '🟥', text: 'Kwadratowe flagi mają na świecie tylko dwa kraje. Jeden z nich to Watykan… ale to nie on.' },
   },
   {
-    q: 'Jak długo potrwa lot? (Bez przesiadek!)',
-    options: ['45 minut', 'Około 2 godzin', 'Około 4 godzin', '7 godzin'],
+    q: 'Podchwytliwe: co jest stolicą kraju, o którym mówią wszystkie tropy?',
+    options: ['Genewa', 'Berno', 'Bazylea', 'Wiedeń'],
     answer: 1,
-    clue: { emoji: '✈️', text: 'Lądujemy w największym mieście kraju – ale to NIE jest stolica.' },
+    clue: { emoji: '🏙️', text: 'Ale to nie tam! Szukaj największego miasta – takiego, które NIE jest stolicą.' },
   },
 ];
 

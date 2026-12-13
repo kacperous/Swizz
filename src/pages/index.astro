@@ -22,7 +22,7 @@ const gcal = (f: (typeof FLIGHTS)[number]) => {
     <meta name="theme-color" content="#0b1026" />
     <meta name="robots" content="noindex, nofollow" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
-    <title>Dla {NAME} 🎁</title>
+    <title>Prezent dla Ciebie 🎁</title>
     <link rel="icon" href={`${base}/favicon.svg`} type="image/svg+xml" />
     <link rel="preload" href={`${base}/dots.json`} as="fetch" crossorigin />
   </head>
@@ -36,7 +36,7 @@ const gcal = (f: (typeof FLIGHTS)[number]) => {
         <div class="gift-emoji float">🎄🎁</div>
         <p class="kicker">Wesołych Świąt i wszystkiego najlepszego</p>
         <h1 class="hero">{NAME}</h1>
-        <p class="lead">Mam dla Ciebie prezent – <b>na&nbsp;święta i&nbsp;na&nbsp;urodziny w&nbsp;jednym</b>. Ale&nbsp;nie&nbsp;dostaniesz go tak łatwo.<br />Gdzieś czeka na Ciebie podróż. <b>Dokąd?</b> Musisz to odkryć sama.</p>
+        <p class="lead">Mam dla Ciebie prezent – <b>na&nbsp;święta i&nbsp;na&nbsp;urodziny w&nbsp;jednym</b>. Ale&nbsp;nie&nbsp;dostaniesz go tak łatwo.<br />Gdzieś czeka na Ciebie niespodzianka. <b>Co to jest?</b> Musisz odkryć sama.</p>
         <ul class="rules">
           <li><span>🧩</span> 6 zagadek – każda daje trop i jedną literę</li>
           <li><span>⏳</span> Zła odpowiedź = chwila kary</li>
@@ -80,8 +80,8 @@ const gcal = (f: (typeof FLIGHTS)[number]) => {
     <section class="screen" id="s-anagram">
       <div class="wrap center">
         <p class="kicker">Zagadka finałowa</p>
-        <h2 class="title">Ułóż z liter nazwę miasta</h2>
-        <p class="lead small">Masz wszystkie tropy. Góry, franki, kwadratowa flaga… i&nbsp;największe miasto, które nie&nbsp;jest stolicą.</p>
+        <h2 class="title">Ułóż z liter hasło</h2>
+        <p class="lead small">Masz wszystkie tropy i&nbsp;wszystkie litery. Co z&nbsp;nich wychodzi?</p>
         <div class="slots" id="slots"></div>
         <div class="tiles" id="tiles"></div>
         <p class="hint" id="ana-hint"></p>
